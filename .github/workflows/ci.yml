@@ -1,0 +1,132 @@
+name: SKYWAY CI/CD Pipeline
+
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+    branches: [main]
+
+jobs:
+  lint:
+    name: Static Analysis & Linting
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: |
+            server/package-lock.json
+            client/package-lock.json
+
+      - name: Install server & client dependencies
+        run: |
+          npm --prefix server ci
+          npm --prefix client ci
+
+      - name: Lint backend & frontend with oxlint
+        run: |
+          npm --prefix server run lint
+          npm --prefix client run lint
+
+  server-tests:
+    name: Backend Unit, API & WebSocket Tests
+    runs-on: ubuntu-latest
+    services:
+      mongodb:
+        image: mongo:7
+        ports:
+          - 27017:27017
+        options: >-
+          --health-cmd "mongosh --eval 'db.adminCommand(\"ping\")'"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: server/package-lock.json
+
+      - name: Install backend dependencies
+        run: npm --prefix server ci
+
+      - name: Run Vitest unit, Supertest API, and Socket.IO tests with coverage
+        env:
+          NODE_ENV: test
+          TEST_MONGO_URI: mongodb://127.0.0.1:27017/skyway_ci_test
+          JWT_SECRET: ci-pipeline-test-secret
+        run: npm --prefix server run test:coverage
+
+      - name: Upload server coverage artifact
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: server-coverage
+          path: server/coverage/
+
+  client-tests-and-build:
+    name: Frontend Tests & Production Build
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: client/package-lock.json
+
+      - name: Install frontend dependencies
+        run: npm --prefix client ci
+
+      - name: Run Vitest & React Testing Library suite
+        run: npm --prefix client run test:coverage
+
+      - name: Build production React bundle
+        run: npm --prefix client run build
+
+      - name: Upload frontend build artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: client-dist
+          path: client/dist/
+
+  docker-smoke-test:
+    name: Distributed Docker Container Verification
+    needs: [lint, server-tests, client-tests-and-build]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Build and boot distributed containers (MongoDB + Node API + Nginx Client)
+        run: docker compose up -d --build
+
+      - name: Wait for health checks and verify endpoints
+        run: |
+          for i in $(seq 1 30); do
+            if curl -fsS http://127.0.0.1:3000/api/health | grep -q '"healthy"'; then
+              echo "API health check passed via Nginx proxy!"
+              break
+            fi
+            sleep 2
+          done
+          curl -fsS http://127.0.0.1:3000/api/health
+          curl -fsS http://127.0.0.1:3000/api/flights | grep -q '"SW-101"'
+          curl -fsS -I http://127.0.0.1:3000/ | head -n 5
+
+      - name: Tear down test containers
+        if: always()
+        run: docker compose down -v

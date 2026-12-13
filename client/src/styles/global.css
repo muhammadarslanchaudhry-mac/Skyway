@@ -1,0 +1,145 @@
+@import "tailwindcss";
+
+/*
+  SKYWAY design tokens.
+  Every colour, font and shadow used in the app comes from this block, so a
+  change here updates the whole site. Tailwind v4 turns each token into a
+  utility class, for example --color-navy-900 becomes bg-navy-900 and text-navy-900.
+*/
+@theme {
+  --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+
+  /* Primary: deep navy. 900 is the brand colour #102A43. */
+  --color-navy-50: #f0f4f8;
+  --color-navy-100: #d9e2ec;
+  --color-navy-200: #bcccdc;
+  --color-navy-300: #9fb3c8;
+  --color-navy-400: #829ab1;
+  --color-navy-500: #627d98;
+  --color-navy-600: #486581;
+  --color-navy-700: #334e68;
+  --color-navy-800: #243b53;
+  --color-navy-900: #102a43;
+  --color-navy-950: #0a1c2e;
+
+  /* Secondary: sky blue. 500 is the brand accent #2499D5. */
+  --color-sky-brand-50: #eaf6fc;
+  --color-sky-brand-100: #cdeaf8;
+  --color-sky-brand-200: #9dd4f0;
+  --color-sky-brand-500: #2499d5;
+  --color-sky-brand-600: #1a7fb4;
+  --color-sky-brand-700: #156690;
+
+  /* Surfaces and text */
+  --color-surface: #f4f7fa;
+  --color-line: #e1e7ee;
+  --color-ink: #1f2933;
+  --color-muted: #52606d;
+
+  /* Feedback */
+  --color-danger: #c0362c;
+  --color-danger-soft: #fdecea;
+  --color-success: #1f7a4d;
+  --color-success-soft: #e6f4ec;
+
+  --radius-card: 0.875rem;
+
+  --shadow-card: 0 1px 2px rgb(16 42 67 / 0.06), 0 4px 16px rgb(16 42 67 / 0.06);
+  --shadow-raised: 0 2px 4px rgb(16 42 67 / 0.06), 0 16px 40px rgb(16 42 67 / 0.12);
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    @apply bg-white font-sans text-ink antialiased;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    @apply text-navy-900 tracking-tight;
+  }
+
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-sky-brand-500;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+    *,
+    *::before,
+    *::after {
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
+
+@layer components {
+  .container-page {
+    @apply mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8;
+  }
+
+  .section {
+    @apply py-16 md:py-20;
+  }
+
+  .eyebrow {
+    @apply text-xs font-semibold tracking-[0.14em] text-sky-brand-600 uppercase;
+  }
+
+  .section-title {
+    @apply mt-2 text-2xl font-semibold md:text-3xl;
+  }
+
+  .section-lead {
+    @apply mt-3 max-w-2xl text-base text-muted;
+  }
+
+  .card {
+    @apply rounded-card border border-line bg-white shadow-card;
+  }
+
+  /* Buttons */
+  .btn {
+    @apply inline-flex items-center justify-center gap-2 rounded-lg px-5 py-2.5 text-sm font-semibold transition-colors duration-150 disabled:cursor-not-allowed disabled:opacity-60;
+  }
+
+  .btn-primary {
+    @apply bg-navy-900 text-white hover:bg-navy-800;
+  }
+
+  .btn-accent {
+    @apply bg-sky-brand-500 text-white hover:bg-sky-brand-600;
+  }
+
+  .btn-outline {
+    @apply border border-navy-200 bg-white text-navy-900 hover:border-navy-300 hover:bg-navy-50;
+  }
+
+  .btn-ghost {
+    @apply px-3 text-navy-800 hover:bg-navy-50;
+  }
+
+  /* Forms */
+  .field-label {
+    @apply mb-1.5 block text-xs font-semibold tracking-wide text-navy-700 uppercase;
+  }
+
+  .field-control {
+    @apply h-12 w-full rounded-lg border border-navy-200 bg-white px-3 text-sm text-ink transition-colors duration-150 placeholder:text-navy-400 hover:border-navy-300 focus:border-sky-brand-500 focus:ring-2 focus:ring-sky-brand-100 focus:outline-none;
+  }
+
+  .field-control[aria-invalid="true"] {
+    @apply border-danger focus:ring-danger-soft;
+  }
+
+  .field-error {
+    @apply mt-1.5 flex items-start gap-1 text-xs font-medium text-danger;
+  }
+}

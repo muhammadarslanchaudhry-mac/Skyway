@@ -1,0 +1,19 @@
+{
+  "name": "skyway-fullstack",
+  "private": true,
+  "version": "2.0.0",
+  "description": "SKYWAY Air Travel Booking System — Distributed Full-Stack Application (React, Node.js, MongoDB, Socket.IO)",
+  "scripts": {
+    "install:all": "npm --prefix server install && npm --prefix client install",
+    "dev:server": "npm --prefix server run dev",
+    "dev:client": "npm --prefix client run dev",
+    "seed": "npm --prefix server run seed",
+    "lint": "npm --prefix server run lint && npm --prefix client run lint",
+    "test:server": "npm --prefix server test",
+    "test:client": "npm --prefix client test",
+    "test": "npm run test:server && npm run test:client",
+    "build": "npm --prefix client run build",
+    "docker:up": "docker compose up --build",
+    "docker:down": "docker compose down -v"
+  }
+}
